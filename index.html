@@ -44,16 +44,16 @@
     <h2>Gustavo Motoboy</h2>
 
     <label class="label">TIPO DE SERVIÇO</label>
-    <select id="tipoServico">
+    <select id="tipoServico" onchange="calcular(false)">
         <option value="produto">Encomenda / Produto</option>
         <option value="passageiro">Passageiro</option>
     </select>
 
     <label class="label">DATA DO AGENDAMENTO</label>
-    <input type="date" id="data">
+    <input type="date" id="data" onchange="calcular(false)">
 
     <label class="label">HORÁRIO</label>
-    <input type="time" id="horario">
+    <input type="time" id="horario" onchange="calcular(false)">
 
     <label class="label">DISTÂNCIA (KM)</label>
     <input type="number" id="km" placeholder="Até 200 KM" oninput="calcular(false)">
@@ -70,7 +70,7 @@
 </div>
 
 <script>
-    // Define a data atual automaticamente
+    // Inicializa com a data de hoje ao abrir
     document.getElementById('data').valueAsDate = new Date();
 
     function calcular(idaVolta) {
@@ -102,8 +102,11 @@
             else valor = 60 + ((km - 30) * 2.0);
         }
 
-        const hora = parseInt(horario.split(':')[0]);
-        if (hora >= 22 || hora < 5) { valor += 10.00; }
+        // Taxa noturna após as 22h
+        if (horario) {
+            const hora = parseInt(horario.split(':')[0]);
+            if (hora >= 22 || hora < 5) { valor += 10.00; }
+        }
 
         if (idaVolta) valor += (valor * 0.8);
         document.getElementById('resultado').innerText = 'R$ ' + valor.toFixed(2).replace('.', ',');
@@ -113,8 +116,11 @@
         const valor = document.getElementById('resultado').innerText;
         const km = document.getElementById('km').value;
         const data = document.getElementById('data').value;
-        const tipo = document.getElementById('tipoServico').options[document.getElementById('tipoServico').selectedIndex].text;
         const horario = document.getElementById('horario').value;
+        const tipo = document.getElementById('tipoServico').options[document.getElementById('tipoServico').selectedIndex].text;
+        
+        if (!data || !horario) { alert("Por favor, preencha a DATA e o HORÁRIO!"); return; }
+        if (valor === 'R$ 0,00') { alert("Insira os KM primeiro!"); return; }
         
         window.open(`https://wa.me/5515997959370?text=${encodeURIComponent(`Olá! Quero um serviço: ${tipo}. Data: ${data}. Horário: ${horario}. Distância: ${km} KM. Valor: ${valor}`)}`, '_blank');
     }
